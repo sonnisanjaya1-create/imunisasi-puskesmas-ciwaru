@@ -11,12 +11,18 @@
       margin: 0;
       padding: 20px;
       color: #1f2937;
+      min-height: 100vh;
+    }
+    body.halaman-login {
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)),
+        url("./bg-puskesmas.jpg") center / cover no-repeat fixed;
     }
     .kotak-login {
       background: #ffffff;
       padding: 28px;
       border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
       max-width: 380px;
       margin: 60px auto;
     }
@@ -90,7 +96,7 @@
     }
     .password-wrap input {
       margin-bottom: 0;
-      padding-right: 44px;
+      padding-right: 54px;
     }
     .btn-lihat-pw {
       position: absolute;
@@ -164,13 +170,13 @@
     .tersembunyi { display: none; }
   </style>
 </head>
-<body>
+<body class="halaman-login">
 
   <!-- HALAMAN AWAL: MASUK & DAFTAR (USERNAME + PASSWORD) -->
   <div class="kotak-login" id="area-auth">
     <h2>Imunisasi Puskesmas Ciwaru</h2>
     <p style="font-size: 13px; color: #6b7280; margin-bottom: 18px;">
-      Gunakan username dan password untuk masuk atau daftar
+      UPTD Puskesmas Ciwaru - Kabupaten Kuningan
     </p>
 
     <div class="tab-bar">
@@ -365,7 +371,6 @@
 
     let usernameAktif = "";
 
-    // Tombol lihat / sembunyikan password pada form Masuk & Daftar
     document.querySelectorAll(".btn-lihat-pw").forEach((btn) => {
       btn.addEventListener("click", () => {
         const inputPw = document.getElementById(btn.dataset.target);
@@ -495,12 +500,14 @@
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
+        document.body.classList.remove("halaman-login");
         usernameAktif = emailKeUsername(user.email);
         areaAuth.classList.add("tersembunyi");
         areaDashboard.classList.remove("tersembunyi");
         infoPengguna.textContent = "Petugas: " + usernameAktif;
         muatDataImunisasi();
       } else {
+        document.body.classList.add("halaman-login");
         usernameAktif = "";
         areaDashboard.classList.add("tersembunyi");
         areaAuth.classList.remove("tersembunyi");
