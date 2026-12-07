@@ -21,7 +21,7 @@
       margin: 60px auto;
     }
     .container-dashboard {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
     }
     .header-bar {
@@ -140,46 +140,76 @@
 </head>
 <body>
 
-  <!-- AREA LOGIN & SIGN UP -->
+  <!-- HALAMAN AWAL: MASUK & DAFTAR (USERNAME + PASSWORD) -->
   <div class="kotak-login" id="area-auth">
     <h2>Imunisasi Puskesmas Ciwaru</h2>
-    <p style="font-size: 13px; color: #6b7280; margin-bottom: 18px;">Masuk untuk mengelola data imunisasi</p>
+    <p style="font-size: 13px; color: #6b7280; margin-bottom: 18px;">
+      Gunakan username dan password untuk masuk atau daftar
+    </p>
 
     <div class="tab-bar">
-      <button type="button" class="tab-btn aktif" id="tab-login">Login</button>
-      <button type="button" class="tab-btn" id="tab-signup">Sign Up</button>
+      <button type="button" class="tab-btn aktif" id="tab-login">Masuk</button>
+      <button type="button" class="tab-btn" id="tab-signup">Daftar</button>
     </div>
 
     <form id="form-login">
-      <label for="login-email">Email Petugas</label>
-      <input type="email" id="login-email" required />
-      <label for="login-password">Kata Sandi</label>
-      <input type="password" id="login-password" required />
+      <label for="login-username">Username</label>
+      <input
+        type="text"
+        id="login-username"
+        placeholder="Contoh: petugas_ciwaru"
+        autocomplete="username"
+        required
+      />
+
+      <label for="login-password">Password</label>
+      <input
+        type="password"
+        id="login-password"
+        placeholder="Masukkan password"
+        autocomplete="current-password"
+        required
+      />
+
       <button type="submit" class="btn-utama" style="width: 100%;">Masuk</button>
     </form>
 
     <form id="form-signup" class="tersembunyi">
-      <label for="signup-email">Email Baru</label>
-      <input type="email" id="signup-email" required />
-      <label for="signup-password">Buat Kata Sandi</label>
-      <input type="password" id="signup-password" minlength="6" required />
-      <button type="submit" class="btn-utama" style="width: 100%;">Daftar Akun</button>
+      <label for="signup-username">Username Baru</label>
+      <input
+        type="text"
+        id="signup-username"
+        placeholder="Huruf, angka, atau _ (tanpa spasi)"
+        autocomplete="username"
+        required
+      />
+
+      <label for="signup-password">Password</label>
+      <input
+        type="password"
+        id="signup-password"
+        placeholder="Minimal 6 karakter"
+        minlength="6"
+        autocomplete="new-password"
+        required
+      />
+
+      <button type="submit" class="btn-utama" style="width: 100%;">Daftar</button>
     </form>
 
     <div id="kotak-pesan" class="pesan"></div>
   </div>
 
-  <!-- AREA DASHBOARD DATA IMUNISASI -->
+  <!-- DASHBOARD DATA IMUNISASI -->
   <div class="container-dashboard tersembunyi" id="area-dashboard">
     <div class="header-bar">
       <div>
         <strong style="font-size: 18px;">Imunisasi Puskesmas Ciwaru</strong><br />
-        <small id="info-pengguna">Petugas aktif</small>
+        <small id="info-pengguna">Pengguna aktif</small>
       </div>
-      <button type="button" class="btn-keluar" id="btn-logout">Logout</button>
+      <button type="button" class="btn-keluar" id="btn-logout">Keluar</button>
     </div>
 
-    <!-- FORM INPUT DATA -->
     <div class="card">
       <h3>Catat Data Imunisasi Baru</h3>
       <form id="form-imunisasi">
@@ -223,7 +253,6 @@
       </form>
     </div>
 
-    <!-- TABEL DATA REALTIME -->
     <div class="card">
       <h3>Daftar Riwayat Imunisasi</h3>
       <div style="overflow-x: auto;">
@@ -274,6 +303,24 @@
       appId: "ISI_APP_ID_ANDA"
     };
 
+    const DOMAIN_INTERNAL = "ciwaru.internal";
+
+    function normalisasiUsername(raw) {
+      return raw.trim().toLowerCase().replace(/\s+/g, "_");
+    }
+
+    function usernameKeEmail(raw) {
+      const bersih = normalisasiUsername(raw);
+      return `${bersih}@${DOMAIN_INTERNAL}`;
+    }
+
+    function emailKeUsername(email) {
+      if (!email) return "";
+      return email.endsWith(`@${DOMAIN_INTERNAL}`)
+        ? email.replace(`@${DOMAIN_INTERNAL}`, "")
+        : email;
+    }
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
@@ -284,14 +331,13 @@
     const kotakPesan = document.getElementById("kotak-pesan");
     const tabelBody = document.getElementById("tabel-body");
 
-    let emailPetugasAktif = "";
+    let usernameAktif = "";
 
     function tampilkanPesan(teks, tipe) {
       kotakPesan.textContent = teks;
       kotakPesan.className = "pesan " + tipe;
     }
 
-    // Tab Login & Sign Up
     document.getElementById("tab-login").addEventListener("click", () => {
       document.getElementById("tab-login").classList.add("aktif");
       document.getElementById("tab-signup").classList.remove("aktif");
@@ -308,38 +354,45 @@
       kotakPesan.className = "pesan";
     });
 
-    // Sign Up
     document.getElementById("form-signup").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const rawUser = document.getElementById("signup-username").value;
+      const password = document.getElementById("signup-password").value;
+      const bersih = normalisasiUsername(rawUser);
+
+      if (!/^[a-z0-9_.-]+$/.test(bersih)) {
+        tampilkanPesan("Username hanya boleh berisi huruf, angka, titik, minus, atau garis bawah.", "error");
+        return;
+      }
+
       try {
-        await createUserWithEmailAndPassword(
-          auth,
-          document.getElementById("signup-email").value.trim(),
-          document.getElementById("signup-password").value
-        );
+        await createUserWithEmailAndPassword(auth, usernameKeEmail(bersih), password);
+        tampilkanPesan("Akun berhasil dibuat. Mengarahkan...", "sukses");
+        document.getElementById("form-signup").reset();
       } catch (err) {
-        tampilkanPesan("Gagal daftar: " + err.message, "error");
+        if (err.code === "auth/email-already-in-use") {
+          tampilkanPesan("Username sudah digunakan. Silakan pilih username lain.", "error");
+        } else {
+          tampilkanPesan("Gagal daftar: " + err.message, "error");
+        }
       }
     });
 
-    // Login
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const rawUser = document.getElementById("login-username").value;
+      const password = document.getElementById("login-password").value;
+
       try {
-        await signInWithEmailAndPassword(
-          auth,
-          document.getElementById("login-email").value.trim(),
-          document.getElementById("login-password").value
-        );
+        await signInWithEmailAndPassword(auth, usernameKeEmail(rawUser), password);
+        document.getElementById("form-login").reset();
       } catch (err) {
-        tampilkanPesan("Gagal login: " + err.message, "error");
+        tampilkanPesan("Username atau password salah.", "error");
       }
     });
 
-    // Logout
     document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
 
-    // Simpan Data Imunisasi ke Realtime Database
     document.getElementById("form-imunisasi").addEventListener("submit", async (e) => {
       e.preventDefault();
       const dataBaru = {
@@ -349,7 +402,7 @@
         desa: document.getElementById("desa").value.trim(),
         jenisVaksin: document.getElementById("jenis-vaksin").value,
         tanggal: document.getElementById("tanggal").value,
-        petugas: emailPetugasAktif,
+        petugas: usernameAktif,
         waktuInput: Date.now()
       };
 
@@ -362,7 +415,6 @@
       }
     });
 
-    // Baca Data Realtime dari Firebase
     function muatDataImunisasi() {
       const imunisasiRef = ref(db, "data_imunisasi");
       onValue(imunisasiRef, (snapshot) => {
@@ -388,7 +440,6 @@
           tabelBody.appendChild(baris);
         });
 
-        // Tombol Hapus
         document.querySelectorAll(".btn-hapus").forEach((btn) => {
           btn.addEventListener("click", async () => {
             if (confirm("Yakin ingin menghapus catatan ini?")) {
@@ -399,16 +450,15 @@
       });
     }
 
-    // Pantau Status Login
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        emailPetugasAktif = user.email;
+        usernameAktif = emailKeUsername(user.email);
         areaAuth.classList.add("tersembunyi");
         areaDashboard.classList.remove("tersembunyi");
-        infoPengguna.textContent = "Petugas: " + user.email;
+        infoPengguna.textContent = "Petugas: " + usernameAktif;
         muatDataImunisasi();
       } else {
-        emailPetugasAktif = "";
+        usernameAktif = "";
         areaDashboard.classList.add("tersembunyi");
         areaAuth.classList.remove("tersembunyi");
       }
