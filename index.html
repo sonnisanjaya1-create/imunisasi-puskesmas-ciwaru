@@ -82,6 +82,32 @@
       border-radius: 6px;
       font-size: 14px;
     }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .password-wrap input {
+      margin-bottom: 0;
+      padding-right: 44px;
+    }
+    .btn-lihat-pw {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+    .btn-lihat-pw:hover {
+      background: #f1f5f9;
+      color: #0f766e;
+    }
     .btn-utama {
       padding: 10px 18px;
       background: #0f766e;
@@ -163,13 +189,16 @@
       />
 
       <label for="login-password">Password</label>
-      <input
-        type="password"
-        id="login-password"
-        placeholder="Masukkan password"
-        autocomplete="current-password"
-        required
-      />
+      <div class="password-wrap">
+        <input
+          type="password"
+          id="login-password"
+          placeholder="Masukkan password"
+          autocomplete="current-password"
+          required
+        />
+        <button type="button" class="btn-lihat-pw" data-target="login-password">Lihat</button>
+      </div>
 
       <button type="submit" class="btn-utama" style="width: 100%;">Masuk</button>
     </form>
@@ -185,14 +214,17 @@
       />
 
       <label for="signup-password">Password</label>
-      <input
-        type="password"
-        id="signup-password"
-        placeholder="Minimal 6 karakter"
-        minlength="6"
-        autocomplete="new-password"
-        required
-      />
+      <div class="password-wrap">
+        <input
+          type="password"
+          id="signup-password"
+          placeholder="Minimal 6 karakter"
+          minlength="6"
+          autocomplete="new-password"
+          required
+        />
+        <button type="button" class="btn-lihat-pw" data-target="signup-password">Lihat</button>
+      </div>
 
       <button type="submit" class="btn-utama" style="width: 100%;">Daftar</button>
     </form>
@@ -332,6 +364,17 @@
     const tabelBody = document.getElementById("tabel-body");
 
     let usernameAktif = "";
+
+    // Tombol lihat / sembunyikan password pada form Masuk & Daftar
+    document.querySelectorAll(".btn-lihat-pw").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inputPw = document.getElementById(btn.dataset.target);
+        if (!inputPw) return;
+        const sedangTerlihat = inputPw.type === "text";
+        inputPw.type = sedangTerlihat ? "password" : "text";
+        btn.textContent = sedangTerlihat ? "Lihat" : "Sembunyi";
+      });
+    });
 
     function tampilkanPesan(teks, tipe) {
       kotakPesan.textContent = teks;
