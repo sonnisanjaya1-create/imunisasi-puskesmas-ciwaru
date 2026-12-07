@@ -3,36 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login & Daftar - Imunisasi Puskesmas Ciwaru</title>
+  <title>Imunisasi Puskesmas Ciwaru</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       background: #f4f7f6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
       margin: 0;
+      padding: 20px;
+      color: #1f2937;
     }
-    .kotak {
+    .kotak-login {
       background: #ffffff;
       padding: 28px;
       border-radius: 10px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-      width: 100%;
       max-width: 380px;
+      margin: 60px auto;
     }
-    h2 {
-      margin-top: 0;
-      margin-bottom: 6px;
-      font-size: 20px;
-      color: #1f2937;
+    .container-dashboard {
+      max-width: 900px;
+      margin: 0 auto;
     }
-    .subjudul {
-      font-size: 13px;
-      color: #6b7280;
-      margin-bottom: 18px;
+    .header-bar {
+      background: #0f766e;
+      color: #ffffff;
+      padding: 16px 22px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
     }
+    .card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+    h2, h3 { margin-top: 0; }
     .tab-bar {
       display: flex;
       gap: 8px;
@@ -52,24 +61,29 @@
       color: #ffffff;
       border-color: #0f766e;
     }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
     label {
       display: block;
       font-size: 13px;
       margin-bottom: 4px;
+      font-weight: bold;
       color: #374151;
     }
-    input {
+    input, select {
       width: 100%;
       box-sizing: border-box;
       padding: 9px 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 14px;
     }
     .btn-utama {
-      width: 100%;
-      padding: 10px;
+      padding: 10px 18px;
       background: #0f766e;
       color: #ffffff;
       border: none;
@@ -78,17 +92,39 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-utama:hover {
-      background: #115e59;
-    }
+    .btn-utama:hover { background: #115e59; }
     .btn-keluar {
-      margin-top: 12px;
       padding: 8px 14px;
       background: #dc2626;
       color: #ffffff;
       border: none;
       border-radius: 6px;
       cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-hapus {
+      padding: 5px 10px;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      color: #374151;
     }
     .pesan {
       margin-top: 14px;
@@ -97,37 +133,286 @@
       border-radius: 6px;
       display: none;
     }
-    .pesan.sukses {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-    }
-    .pesan.error {
-      display: block;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    .tersembunyi {
-      display: none;
-    }
+    .pesan.sukses { display: block; background: #dcfce7; color: #166534; }
+    .pesan.error { display: block; background: #fee2e2; color: #991b1b; }
+    .tersembunyi { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- KOTAK FORM LOGIN & SIGN UP -->
-  <div class="kotak" id="area-auth">
+  <!-- AREA LOGIN & SIGN UP -->
+  <div class="kotak-login" id="area-auth">
     <h2>Imunisasi Puskesmas Ciwaru</h2>
-    <div class="subjudul">Silakan masuk atau daftar akun petugas</div>
+    <p style="font-size: 13px; color: #6b7280; margin-bottom: 18px;">Masuk untuk mengelola data imunisasi</p>
 
     <div class="tab-bar">
       <button type="button" class="tab-btn aktif" id="tab-login">Login</button>
       <button type="button" class="tab-btn" id="tab-signup">Sign Up</button>
     </div>
 
-    <!-- FORM LOGIN -->
     <form id="form-login">
-      <label for="login-email">Email</label>
-      <input type="email" id="login-email" placeholder="petugas@puskesmasciwaru.id" required />
-
+      <label for="login-email">Email Petugas</label>
+      <input type="email" id="login-email" required />
       <label for="login-password">Kata Sandi</label>
-      <input type="password" id="login
+      <input type="password" id="login-password" required />
+      <button type="submit" class="btn-utama" style="width: 100%;">Masuk</button>
+    </form>
+
+    <form id="form-signup" class="tersembunyi">
+      <label for="signup-email">Email Baru</label>
+      <input type="email" id="signup-email" required />
+      <label for="signup-password">Buat Kata Sandi</label>
+      <input type="password" id="signup-password" minlength="6" required />
+      <button type="submit" class="btn-utama" style="width: 100%;">Daftar Akun</button>
+    </form>
+
+    <div id="kotak-pesan" class="pesan"></div>
+  </div>
+
+  <!-- AREA DASHBOARD DATA IMUNISASI -->
+  <div class="container-dashboard tersembunyi" id="area-dashboard">
+    <div class="header-bar">
+      <div>
+        <strong style="font-size: 18px;">Imunisasi Puskesmas Ciwaru</strong><br />
+        <small id="info-pengguna">Petugas aktif</small>
+      </div>
+      <button type="button" class="btn-keluar" id="btn-logout">Logout</button>
+    </div>
+
+    <!-- FORM INPUT DATA -->
+    <div class="card">
+      <h3>Catat Data Imunisasi Baru</h3>
+      <form id="form-imunisasi">
+        <div class="grid-form">
+          <div>
+            <label for="nama-anak">Nama Anak / Balita</label>
+            <input type="text" id="nama-anak" placeholder="Contoh: Ahmad Fauzan" required />
+          </div>
+          <div>
+            <label for="nik-anak">NIK / No. RM (Opsional)</label>
+            <input type="text" id="nik-anak" placeholder="Nomor identitas" />
+          </div>
+          <div>
+            <label for="nama-ortu">Nama Ibu / Orang Tua</label>
+            <input type="text" id="nama-ortu" placeholder="Contoh: Siti Aminah" required />
+          </div>
+          <div>
+            <label for="desa">Desa / Posyandu</label>
+            <input type="text" id="desa" placeholder="Contoh: Ciwaru / Posyandu Melati" required />
+          </div>
+          <div>
+            <label for="jenis-vaksin">Jenis Imunisasi / Vaksin</label>
+            <select id="jenis-vaksin" required>
+              <option value="">-- Pilih Vaksin --</option>
+              <option value="HB-0">HB-0</option>
+              <option value="BCG">BCG</option>
+              <option value="Polio 1">Polio 1</option>
+              <option value="DPT-HB-Hib 1 + Polio 2">DPT-HB-Hib 1 + Polio 2</option>
+              <option value="DPT-HB-Hib 2 + Polio 3">DPT-HB-Hib 2 + Polio 3</option>
+              <option value="DPT-HB-Hib 3 + Polio 4 + IPV">DPT-HB-Hib 3 + Polio 4 + IPV</option>
+              <option value="Campak / MR">Campak / MR</option>
+              <option value="Lanjutan / Booster">Lanjutan / Booster</option>
+            </select>
+          </div>
+          <div>
+            <label for="tanggal">Tanggal Imunisasi</label>
+            <input type="date" id="tanggal" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-utama">Simpan Data Imunisasi</button>
+      </form>
+    </div>
+
+    <!-- TABEL DATA REALTIME -->
+    <div class="card">
+      <h3>Daftar Riwayat Imunisasi</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Nama Anak</th>
+              <th>Orang Tua</th>
+              <th>Desa / Posyandu</th>
+              <th>Jenis Vaksin</th>
+              <th>Petugas</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-body">
+            <tr><td colspan="7" style="text-align: center;">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAl7A2nXtNZFP0Q6w1ZpFLqIFrZv-5ylqY",
+      authDomain: "imunisasipuskesmasciwaru.firebaseapp.com",
+      databaseURL: "https://imunisasipuskesmasciwaru-default-rtdb.firebaseio.com",
+      projectId: "imunisasipuskesmasciwaru",
+      storageBucket: "imunisasipuskesmasciwaru.firebasestorage.app",
+      messagingSenderId: "ISI_SENDER_ID_ANDA",
+      appId: "ISI_APP_ID_ANDA"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const areaAuth = document.getElementById("area-auth");
+    const areaDashboard = document.getElementById("area-dashboard");
+    const infoPengguna = document.getElementById("info-pengguna");
+    const kotakPesan = document.getElementById("kotak-pesan");
+    const tabelBody = document.getElementById("tabel-body");
+
+    let emailPetugasAktif = "";
+
+    function tampilkanPesan(teks, tipe) {
+      kotakPesan.textContent = teks;
+      kotakPesan.className = "pesan " + tipe;
+    }
+
+    // Tab Login & Sign Up
+    document.getElementById("tab-login").addEventListener("click", () => {
+      document.getElementById("tab-login").classList.add("aktif");
+      document.getElementById("tab-signup").classList.remove("aktif");
+      document.getElementById("form-login").classList.remove("tersembunyi");
+      document.getElementById("form-signup").classList.add("tersembunyi");
+      kotakPesan.className = "pesan";
+    });
+
+    document.getElementById("tab-signup").addEventListener("click", () => {
+      document.getElementById("tab-signup").classList.add("aktif");
+      document.getElementById("tab-login").classList.remove("aktif");
+      document.getElementById("form-signup").classList.remove("tersembunyi");
+      document.getElementById("form-login").classList.add("tersembunyi");
+      kotakPesan.className = "pesan";
+    });
+
+    // Sign Up
+    document.getElementById("form-signup").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await createUserWithEmailAndPassword(
+          auth,
+          document.getElementById("signup-email").value.trim(),
+          document.getElementById("signup-password").value
+        );
+      } catch (err) {
+        tampilkanPesan("Gagal daftar: " + err.message, "error");
+      }
+    });
+
+    // Login
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("login-email").value.trim(),
+          document.getElementById("login-password").value
+        );
+      } catch (err) {
+        tampilkanPesan("Gagal login: " + err.message, "error");
+      }
+    });
+
+    // Logout
+    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+
+    // Simpan Data Imunisasi ke Realtime Database
+    document.getElementById("form-imunisasi").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dataBaru = {
+        namaAnak: document.getElementById("nama-anak").value.trim(),
+        nik: document.getElementById("nik-anak").value.trim(),
+        namaOrtu: document.getElementById("nama-ortu").value.trim(),
+        desa: document.getElementById("desa").value.trim(),
+        jenisVaksin: document.getElementById("jenis-vaksin").value,
+        tanggal: document.getElementById("tanggal").value,
+        petugas: emailPetugasAktif,
+        waktuInput: Date.now()
+      };
+
+      try {
+        await push(ref(db, "data_imunisasi"), dataBaru);
+        document.getElementById("form-imunisasi").reset();
+        alert("Data imunisasi berhasil disimpan!");
+      } catch (err) {
+        alert("Gagal menyimpan data: " + err.message);
+      }
+    });
+
+    // Baca Data Realtime dari Firebase
+    function muatDataImunisasi() {
+      const imunisasiRef = ref(db, "data_imunisasi");
+      onValue(imunisasiRef, (snapshot) => {
+        tabelBody.innerHTML = "";
+        const data = snapshot.val();
+
+        if (!data) {
+          tabelBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data imunisasi tercatat.</td></tr>';
+          return;
+        }
+
+        Object.entries(data).reverse().forEach(([id, item]) => {
+          const baris = document.createElement("tr");
+          baris.innerHTML = `
+            <td>${item.tanggal || "-"}</td>
+            <td><strong>${item.namaAnak || "-"}</strong><br><small style="color:#6b7280;">${item.nik || ""}</small></td>
+            <td>${item.namaOrtu || "-"}</td>
+            <td>${item.desa || "-"}</td>
+            <td>${item.jenisVaksin || "-"}</td>
+            <td><small>${item.petugas || "-"}</small></td>
+            <td><button class="btn-hapus" data-id="${id}">Hapus</button></td>
+          `;
+          tabelBody.appendChild(baris);
+        });
+
+        // Tombol Hapus
+        document.querySelectorAll(".btn-hapus").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (confirm("Yakin ingin menghapus catatan ini?")) {
+              await remove(ref(db, "data_imunisasi/" + btn.dataset.id));
+            }
+          });
+        });
+      });
+    }
+
+    // Pantau Status Login
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        emailPetugasAktif = user.email;
+        areaAuth.classList.add("tersembunyi");
+        areaDashboard.classList.remove("tersembunyi");
+        infoPengguna.textContent = "Petugas: " + user.email;
+        muatDataImunisasi();
+      } else {
+        emailPetugasAktif = "";
+        areaDashboard.classList.add("tersembunyi");
+        areaAuth.classList.remove("tersembunyi");
+      }
+    });
+  </script>
+</body>
+</html>
